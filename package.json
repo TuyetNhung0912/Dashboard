@@ -1,0 +1,32 @@
+{
+  "name": "dashboard-mock-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock REST API cho bài tập Order & Revenue Dashboard (json-server 0.17)",
+  "scripts": {
+    "reset": "node -e \"require('fs').copyFileSync('db.seed.json','db.json')\"",
+    "start": "json-server db.json --routes routes.json --middlewares json-server-middleware.js --port 4000 --delay 400 --watch",
+    "start:noauth": "cross-env NO_AUTH=1 json-server db.json --routes routes.json --middlewares json-server-middleware.js --port 4000 --delay 400 --watch",
+    "start:fast": "cross-env NO_AUTH=1 json-server db.json --routes routes.json --middlewares json-server-middleware.js --port 4000",
+    "dev": "next dev",
+    "build": "next build",
+    "start:web": "next start"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "cross-env": "^7.0.3",
+    "json-server": "0.17.4",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "lucide-react": "^1.87.0",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
