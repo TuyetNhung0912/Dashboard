@@ -1,55 +1,99 @@
-const revenuePoints = [
-  [48, 118],
-  [72, 132],
-  [96, 96],
-  [120, 111],
-  [144, 76],
-  [168, 132],
-  [192, 81],
-  [216, 119],
-  [240, 134],
-  [264, 104],
-  [288, 116],
-  [312, 138],
-  [336, 143],
-  [360, 150],
-  [384, 101],
-  [408, 140],
-  [432, 126],
-  [456, 116],
-  [480, 134],
-  [504, 158],
-  [528, 122],
-  [552, 58],
-  [576, 84],
-  [600, 38],
-  [624, 96],
-  [648, 104],
-  [672, 148],
-  [696, 163],
-];
+import { useEffect, useState } from "react";
+import { getRevenueDaily, type RevenueDaily } from "../apis/revenueDailyApi";
 
-const linePath = revenuePoints
-  .map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x} ${y}`)
-  .join(" ");
+type RevenueChartProps = {
+  storeId: string;
+  from: string;
+};
 
-const gridLines = [
-  { y: 30, label: "$1,200" },
-  { y: 70, label: "$900" },
-  { y: 110, label: "$600" },
-  { y: 150, label: "$300" },
-  { y: 190, label: "$0" },
-];
+export default function RevenueChart({ storeId, from }: RevenueChartProps) {
+  const [revenueData, setRevenueData] = useState<RevenueDaily[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!from) return;
+    const fetchRevenueData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const data = await getRevenueDaily(storeId, from);
+        setRevenueData(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to fetch revenue data");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-const dates = [
-  { x: 48, label: "04/11" },
-  { x: 210, label: "11/11" },
-  { x: 372, label: "18/11" },
-  { x: 534, label: "25/11" },
-  { x: 696, label: "03/12" },
-];
+    fetchRevenueData();
+  }, [storeId, from]);
+  if (!from || loading) {
+    return (
+      <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+        <h3 className="mb-3 text-sm font-semibold text-slate-900">
+          Doanh thu theo ngày
+        </h3>
+        <div className="flex h-56 items-center justify-center">
+          <p className="text-sm text-slate-500">Đang tải dữ liệu...</p>
+        </div>
+      </article>
+    );
+  }
+  if (error) {
+    return (
+      <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+        <h3 className="mb-3 text-sm font-semibold text-slate-900">
+          Doanh thu theo ngày
+        </h3>
+        <div className="flex h-56 items-center justify-center">
+          <p className="text-sm text-red-500">{error}</p>
+        </div>
+      </article>
+    );
+  }
+  if (revenueData.length === 0) {
+    return (
+      <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+        <h3 className="mb-3 text-sm font-semibold text-slate-900">
+          Doanh thu theo ngày
+        </h3>
+        <div className="flex h-56 items-center justify-center">
+          <p className="text-sm text-slate-500">Không có dữ liệu</p>
+        </div>
+      </article>
+    );
+  }
+  // Xác định doanh thu lớn nhất để tính tỷ lệ biểu đồ.
+  const maxRevenue = Math.ceil(Math.max(...revenueData.map((item) => item.revenue)) / 200) * 200;
 
-export default function RevenueChart() {
+  // Chuyển doanh thu thành tọa độ SVG.
+  const revenuePoints = revenueData.map((item, index) => {
+    const x = revenueData.length === 1 ? 372 : 48 + (index / (revenueData.length - 1)) * 648;
+    const y = 190 - (item.revenue / maxRevenue) * 160;
+
+    return { x, y, date: item.date, revenue: item.revenue };
+  });
+  const linePath = revenuePoints.map(({ x, y }, index) => {
+    return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+  }).join(" ");
+  const areaPath = revenuePoints.length
+    ? `${linePath} L ${revenuePoints[revenuePoints.length - 1].x} 190 L ${revenuePoints[0].x} 190 Z`
+    : "";
+  // Tạo 5 đường lưới theo doanh thu tối đa.
+  const gridLines = Array.from({ length: 5 }, (_, index) => {
+    const value = maxRevenue - (maxRevenue / 4) * index;
+    const y = 30 + (index * 40);
+    return { y, label: `$${value.toLocaleString("en-US")}` };
+  });
+  // Hiển thị tối đa 5 mốc ngày trên trục ngang.
+  const dateIndexes = Array.from(
+    { length: Math.min(5, revenuePoints.length) },
+    (_, index) => {
+      if (revenuePoints.length <= 5) return index;
+
+      return Math.round((index / 4) * (revenuePoints.length - 1));
+    }
+  );
   return (
     <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
       <h3 className="mb-3 text-sm font-semibold text-slate-900">
@@ -59,15 +103,20 @@ export default function RevenueChart() {
       <svg
         viewBox="0 0 720 220"
         role="img"
-        aria-label="Biểu đồ đường doanh thu theo ngày từ 4 tháng 11 đến 3 tháng 12"
+        aria-label="Biểu đồ đường doanh thu theo ngày"
         className="h-56 w-full overflow-visible"
         preserveAspectRatio="none"
       >
         {gridLines.map(({ y, label }) => (
-          <g key={label}>
-            <text x="0" y={y + 4} className="fill-slate-500 text-[10px]">
+          <g key={y}>
+            <text
+              x="0"
+              y={y + 4}
+              className="fill-slate-500 text-[10px]"
+            >
               {label}
             </text>
+
             <line
               x1="44"
               y1={y}
@@ -78,7 +127,12 @@ export default function RevenueChart() {
             />
           </g>
         ))}
-
+        {/* Vùng màu bên dưới đường line */}
+        <path
+          d={areaPath}
+          fill="#2563eb"
+          fillOpacity="0.12"
+        />
         <path
           d={linePath}
           fill="none"
@@ -89,18 +143,35 @@ export default function RevenueChart() {
           vectorEffect="non-scaling-stroke"
         />
 
-        {dates.map(({ x, label }) => (
-          <text
-            key={label}
-            x={x}
-            y="214"
-            textAnchor={x === 48 ? "start" : x === 696 ? "end" : "middle"}
-            className="fill-slate-500 text-[10px]"
-          >
-            {label}
-          </text>
-        ))}
+        {dateIndexes.map((index) => {
+          const point = revenuePoints[index];
+
+          const dateLabel = new Date(
+            `${point.date}T00:00:00`
+          ).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "2-digit",
+          });
+
+          return (
+            <text
+              key={point.date}
+              x={point.x}
+              y="214"
+              textAnchor={
+                index === 0
+                  ? "start"
+                  : index === revenuePoints.length - 1
+                    ? "end"
+                    : "middle"
+              }
+              className="fill-slate-500 text-[10px]"
+            >
+              {dateLabel}
+            </text>
+          );
+        })}
       </svg>
     </article>
-  );
-}
+  )
+};
