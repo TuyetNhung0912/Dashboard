@@ -31,6 +31,7 @@ export default function DashboardSidebar() {
       </nav>
       <div className="mt-auto pt-5">
         <div aria-hidden="true" className="mb-3 h-[1px] w-full rounded bg-[#374151]" />
+        <div aria-hidden="true" className="mb-3 h-[1px] w-full rounded bg-[#374151]" />
         <div className="px-3 text-[13px]">
           <strong className="block font-semibold text-white">Intern Demo</strong>
           <small className="mt-1 block text-[11px] text-[#9ca3af]">intern@example.com</small>
