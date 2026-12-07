@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getTopProducts } from "../apis/productApi";
+import { formatCurrency } from "../utils/formatCurrency";
 interface TopProduct {
     id: string;
     rank: number;
@@ -27,14 +28,8 @@ export default function TopProducts() {
         }
         fetchTopProducts();
     }, []);
-    const formatCurrency = (value: number) => {
-        return new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-        }).format(value);
-    }
     return (
-        <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
             <h3 className="mb-4 text-sm font-semibold text-slate-900">
                 Top 5 sản phẩm
             </h3>
@@ -66,6 +61,6 @@ export default function TopProducts() {
                     </tbody>
                 </table>
             )}
-        </article>
+        </div>
     );
 }

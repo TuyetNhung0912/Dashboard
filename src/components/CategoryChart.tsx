@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCategoryRevenue, type CategoryRevenue } from "../apis/categoryRevenueApi";
-
+import { formatCurrency } from "../utils/formatCurrency";
 export default function CategoryChart() {
   const [categoryRevenue, setCategoryRevenue] = useState<CategoryRevenue[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,19 +24,14 @@ export default function CategoryChart() {
     };
     fetchCategoryRevenue();
   }, []);
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(value);
-  };
+  
   //Tìm doanh thu lớn nhất
   const maxRevenue = Math.max(
     ...categoryRevenue.map((category) => category.revenue),
     0
   );
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <h3 className="mb-4 text-sm font-semibold text-slate-900">
         Doanh thu theo danh mục
       </h3>
@@ -92,6 +87,6 @@ export default function CategoryChart() {
       <p className="mt-4 text-[10px] text-slate-500">
         * Tổng theo line item (trước thuế & giảm giá)
       </p>
-    </article>
+    </div>
   );
 }

@@ -17,7 +17,7 @@ export default function StatCard({
 }: StatCardProps) {
   const badgeColor = isGood ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700";
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <p className="text-xs font-medium text-slate-500">{label}</p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
         {value}
@@ -28,6 +28,6 @@ export default function StatCard({
         </span>
         <span className="text-slate-500">vs kỳ trước: {comparison}</span>
       </div>
-    </article>
+    </div>
   );
 }

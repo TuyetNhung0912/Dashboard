@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { getChannelRevenue, type ChannelRevenue } from "../apis/channelRevenueApi";
-
-export default function ChannelChart() {
+import { formatCurrency } from "../utils/formatCurrency";
+export default function ChannelsChart() {
   const [channels, setChannels] = useState<ChannelRevenue[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -29,13 +29,6 @@ export default function ChannelChart() {
     fetchChannelRevenue();
   }, []);
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(value);
-  };
-
   const totalOrders = channels.reduce(
     (total, channel) => total + channel.orders,
     0
@@ -50,9 +43,9 @@ export default function ChannelChart() {
     in_store: "Tại cửa hàng",
     online: "Online",
     mobile_app: "Mobile app",
-};
+  };
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <h3 className="text-sm font-semibold text-slate-900">
         Kênh bán
       </h3>
@@ -109,7 +102,7 @@ export default function ChannelChart() {
                     }}
                   />
                   <span className="truncate">
-                   {channelNames[channel.channel] ?? channel.channel} · {channel.orders} đơn
+                    {channelNames[channel.channel] ?? channel.channel} · {channel.orders} đơn
                   </span>
                 </span>
 
@@ -121,6 +114,6 @@ export default function ChannelChart() {
           </ul>
         </>
       )}
-    </article>
+    </div>
   );
 }

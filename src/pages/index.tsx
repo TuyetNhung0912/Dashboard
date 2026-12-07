@@ -3,12 +3,12 @@ import CategoryChart from "../components/CategoryChart";
 import ChannelsChart from "../components/ChannelsChart";
 import DashboardHeader from "../components/DashboardHeader";
 import DashboardSidebar from "../components/DashboardSidebar";
+import OrdersTable from "../components/OrdersTable";
 import RevenueChart from "../components/RevenueChart";
 import StatCard from "../components/StatCard";
 import TopProducts from "../components/TopProducts";
 import { useEffect, useState } from "react";
-
-
+import { getOrders, type Order } from "../apis/ordersApi";
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -20,8 +20,43 @@ export default function Home() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
 
+    async function fetchOrders() {
+      try {
+        setOrdersLoading(true);
+        const result = await getOrders(page);
 
+        if (!cancelled) {
+          setOrders(result.orders);
+          setTotalCount(result.totalCount);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Đã xảy ra lỗi khi tải đơn hàng"
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setOrdersLoading(false);
+        }
+      }
+    }
+
+    fetchOrders();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [page]);
   useEffect(() => {
     const fetchSummary = async () => {
       try {
@@ -106,6 +141,15 @@ export default function Home() {
           <div className="mt-5 grid gap-4 lg:grid-cols-3">
             <ChannelsChart />
             <TopProducts />
+          </div>
+          <div className="mt-5 flex w-full flex-col gap-4">
+            <OrdersTable
+              orders={orders}
+              page={page}
+              totalCount={totalCount}
+              loading={loading}
+              onPageChange={setPage}
+            />
           </div>
         </section>
       </main>
