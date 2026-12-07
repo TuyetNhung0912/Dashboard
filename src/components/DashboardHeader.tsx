@@ -56,6 +56,7 @@ export default function DashboardHeader({ title }: DashboardHeaderProps) {
             <option value="riverborth">River North</option>
             <option value="southcongress">South Congress</option>
             <option value="capitolhill">Capitol Hill</option>
+            <option value="capitolhill">Capitol Hill</option>
           </select>
         </label>
 
