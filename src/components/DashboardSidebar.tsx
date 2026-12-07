@@ -9,7 +9,7 @@ const links = [
 
 export default function DashboardSidebar() {
   return (
-    <aside className="flex min-h-screen w-[220px] shrink-0 flex-col bg-[#111827] px-4 py-6 text-white">
+    <div className="flex min-h-screen w-[220px] shrink-0 flex-col bg-[#111827] px-4 py-6 text-white">
       <a className="mb-7 flex items-center gap-2.5 px-2" href="#dashboard">
         <span className="grid size-8 place-items-center rounded-lg bg-[#2563eb] text-white">
           <ChartLine size={19} strokeWidth={2} />
@@ -39,6 +39,6 @@ export default function DashboardSidebar() {
           </div>
         </div>
       </div>
-    </aside>
+    </div>
   );
 }

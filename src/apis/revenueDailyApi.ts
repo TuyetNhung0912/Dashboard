@@ -1,5 +1,3 @@
-import { SummaryRange } from "./summaryApi";
-
 export interface RevenueDaily {
     id: string;
     date: string;

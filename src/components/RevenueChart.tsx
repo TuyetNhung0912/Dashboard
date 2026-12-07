@@ -29,38 +29,38 @@ export default function RevenueChart({ storeId, from }: RevenueChartProps) {
   }, [storeId, from]);
   if (!from || loading) {
     return (
-      <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
         <h3 className="mb-3 text-sm font-semibold text-slate-900">
           Doanh thu theo ngày
         </h3>
         <div className="flex h-56 items-center justify-center">
           <p className="text-sm text-slate-500">Đang tải dữ liệu...</p>
         </div>
-      </article>
+      </div>
     );
   }
   if (error) {
     return (
-      <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
         <h3 className="mb-3 text-sm font-semibold text-slate-900">
           Doanh thu theo ngày
         </h3>
         <div className="flex h-56 items-center justify-center">
           <p className="text-sm text-red-500">{error}</p>
         </div>
-      </article>
+      </div>
     );
   }
   if (revenueData.length === 0) {
     return (
-      <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
         <h3 className="mb-3 text-sm font-semibold text-slate-900">
           Doanh thu theo ngày
         </h3>
         <div className="flex h-56 items-center justify-center">
           <p className="text-sm text-slate-500">Không có dữ liệu</p>
         </div>
-      </article>
+      </div>
     );
   }
   // Xác định doanh thu lớn nhất để tính tỷ lệ biểu đồ.
@@ -95,7 +95,7 @@ export default function RevenueChart({ storeId, from }: RevenueChartProps) {
     }
   );
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
       <h3 className="mb-3 text-sm font-semibold text-slate-900">
         Doanh thu theo ngày
       </h3>
@@ -172,6 +172,6 @@ export default function RevenueChart({ storeId, from }: RevenueChartProps) {
           );
         })}
       </svg>
-    </article>
+    </div>
   )
 };

@@ -28,9 +28,6 @@ export default function Home() {
         setLoading(true);
         setError("");
         const data = await getSummary("30d", "all");
-        console.log("Summary:", data);
-        console.log("Previous:", data.previous);
-        console.log("Change:", data.change);
         setSummary(data);
       } catch (error) {
         setError(
