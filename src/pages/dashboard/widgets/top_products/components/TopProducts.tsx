@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getTopProducts } from "../apis/productApi";
-import { formatCurrency } from "../utils/formatCurrency";
+import { getTopProducts } from "../../../../../apis/productApi";
+import { formatCurrency } from "../../../../../utils/formatCurrency";
 interface TopProduct {
     id: string;
     rank: number;
@@ -9,25 +9,16 @@ interface TopProduct {
     units: number;
     revenue: number;
 }
-export default function TopProducts() {
-    const [topProducts, setTopProducts] = useState<TopProduct[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    useEffect(() => {
-        async function fetchTopProducts() {
-            try {
-                setLoading(true);
-                setError("");
-                const data = await getTopProducts();
-                setTopProducts(data);
-            } catch (error) {
-                setError(error instanceof Error ? error.message : "Không thể tải dữ liệu sản phẩm");
-            } finally {
-                setLoading(false);
-            }
-        }
-        fetchTopProducts();
-    }, []);
+type TopProductsProps = {
+    products: TopProduct[];
+    loading: boolean;
+    error: string | null;
+};
+export default function TopProducts({ products,
+    loading,
+    error,
+}: TopProductsProps) {
+
     return (
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
             <h3 className="mb-4 text-sm font-semibold text-slate-900">
@@ -49,7 +40,7 @@ export default function TopProducts() {
                         </tr>
                     </thead>
                     <tbody>
-                        {topProducts.map(product => (
+                        {products.map(product => (
                             <tr key={product.id} className="border-b border-slate-200">
                                 <td className="py-2 font-medium text-slate-700">{product.rank}</td>
                                 <td className="py-2 font-semibold text-[#111827]">{product.name}</td>

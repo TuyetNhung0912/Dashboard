@@ -22,7 +22,8 @@
     "next-env.d.ts",
     "**/*.mts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    "vite.config.ts"
   ],
   "exclude": [
     "node_modules"

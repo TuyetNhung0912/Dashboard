@@ -1,16 +1,9 @@
-import { getOrders, type Order } from "../apis/ordersApi";
+import { getOrders, type Order } from "../../../../../apis/ordersApi";
 import { useEffect, useState } from "react";
-import { formatCurrency } from "../utils/formatCurrency";
+import { formatCurrency } from "../../../../../utils/formatCurrency";
 import { Pagination } from "antd";
-import OrdersFilters from "../components/OrdersFilters";
+import OrdersFilters from "./OrdersFilters";
 
-type OrdersTableProps = {
-    orders: Order[];
-    page: number;
-    totalCount: number;
-    loading: boolean;
-    onPageChange: (page: number) => void;
-};
 const statusColors: Record<string, string> = {
     completed: "bg-[#dcfce7] text-[#166534]",
     pending: "bg-[#fef3c7] text-[#92400e]",
@@ -22,12 +15,59 @@ const channelNames: Record<string, string> = {
     online: "Online",
     mobile_app: "Mobile app",
 };
-export default function OrdersTable({ orders, page, totalCount, loading, onPageChange }: OrdersTableProps) {
+export default function OrdersTable() {
+    const [orders, setOrders] = useState<Order[]>([]);
+    const [page, setPage] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
+    const [ordersLoading, setOrdersLoading] = useState(true);
+    const [search, setSearch] = useState("");
+    const [statuses, setStatuses] = useState<string[]>([]);
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const [error, setError] = useState<string | null>(null)
     const pageSize = 8;
     const start = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
     const end = Math.min(page * pageSize, totalCount);
-    const [search, setSearch] = useState("");
-    const [statuses, setStatuses] = useState<string[]>([]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+        return () => clearTimeout(timer);
+    }, [search]);
+    useEffect(() => {
+        setPage(1);
+    }, [debouncedSearch, statuses]);
+    useEffect(() => {
+        let cancelled = false;
+
+        async function fetchOrders() {
+            try {
+                setOrdersLoading(true);
+                setError(null);
+                const result = await getOrders(page, debouncedSearch, statuses);
+
+                if (!cancelled) {
+                    setOrders(result.orders);
+                    setTotalCount(result.totalCount);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    setError(
+                        error instanceof Error
+                            ? error.message
+                            : "Đã xảy ra lỗi khi tải đơn hàng"
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setOrdersLoading(false);
+                }
+            }
+        }
+        fetchOrders();
+        return () => {
+            cancelled = true;
+        };
+    }, [page, debouncedSearch, statuses]);
+
     return (
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
@@ -58,12 +98,14 @@ export default function OrdersTable({ orders, page, totalCount, loading, onPageC
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                        {loading ? (
+                        {ordersLoading ? (
                             <tr>
                                 <td colSpan={6} className="px-5 py-10 text-center text-slate-500">
                                     Đang tải đơn hàng...
                                 </td>
                             </tr>
+                        ) : error ? (
+                            <p className="text-sm text-red-500">{error}</p>
                         ) : orders.length === 0 ? (
                             <tr>
                                 <td colSpan={6} className="px-5 py-10 text-center text-slate-500">
@@ -77,7 +119,7 @@ export default function OrdersTable({ orders, page, totalCount, loading, onPageC
                                         {order.code}
                                     </td>
                                     <td className="px-5 py-3 text-[#111827] font-semibold">
-                                        {order.customer?.name ?? ""}
+                                        {order.customer?.name ?? "Khách chưa xác định"}
                                     </td>
                                     <td className="px-5 py-3">
                                         {order.store?.name ?? order.storeId}
@@ -117,9 +159,9 @@ export default function OrdersTable({ orders, page, totalCount, loading, onPageC
                         current={page}
                         total={totalCount}
                         pageSize={8}
-                        onChange={onPageChange}
+                        onChange={(nextPage) => setPage(nextPage)}
                         showSizeChanger={false}
-                        disabled={loading}
+                        disabled={ordersLoading}
                     />
                 </div>
             </div>

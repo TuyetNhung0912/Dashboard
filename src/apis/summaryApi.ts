@@ -28,7 +28,7 @@ export interface Summary {
 }
 
 export async function getSummary(range: SummaryRange = "30d", storeId: string = "all"): Promise<Summary> {
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const baseUrl = import.meta.env.VITE_API_BASE_URL;
 
     if (!baseUrl) {
         throw new Error("API base URL is not defined");

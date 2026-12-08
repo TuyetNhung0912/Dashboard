@@ -1,4 +1,5 @@
 import { User, LayoutDashboard, ShoppingBag, Package2Icon, ChartLine } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const links = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard, active: true },
@@ -10,23 +11,23 @@ const links = [
 export default function DashboardSidebar() {
   return (
     <div className="flex min-h-screen w-55 shrink-0 flex-col bg-[#111827] px-4 py-6 text-white">
-      <a className="mb-7 flex items-center gap-2.5 px-2" href="#dashboard">
+      <div className="mb-7 flex items-center gap-2.5 px-2">
         <span className="grid size-8 place-items-center rounded-lg bg-[#2563eb] text-white">
           <ChartLine size={19} strokeWidth={2} />
         </span>
         <span className="whitespace-nowrap text-[15px] font-bold tracking-tight">Brewline Admin</span>
-      </a>
+      </div>
 
       <nav className="flex flex-col gap-1">
         {links.map(({ label, href, icon: Icon, active }) => (
-          <a
+          <Link
             className={`flex h-9.75 items-center gap-3 rounded-lg px-3 text-sm transition-colors ${active ? "bg-[#1f2937] font-semibold text-white" : "font-normal text-[#d1d5db] hover:bg-[#1b2433] hover:text-white"}`}
-            href={href}
+            to={href}
             key={label}
           >
             <Icon size={18} strokeWidth={1.8} />
             {label}
-          </a>
+          </Link>
         ))}
       </nav>
       <div className="mt-auto pt-5">

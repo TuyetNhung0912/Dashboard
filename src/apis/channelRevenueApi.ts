@@ -8,17 +8,17 @@ export interface ChannelRevenue {
 }
 
 export async function getChannelRevenue(range: string = "30d", storeId: string = "all"): Promise<ChannelRevenue[]> {
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const baseUrl = import.meta.env.VITE_API_BASE_URL;
     const params = new URLSearchParams({
         range: range,
         storeId: storeId,
-    }).toString();  
-    if (!baseUrl) { 
+    }).toString();
+    if (!baseUrl) {
         throw new Error("API base URL is not defined");
     }
 
     const response = await fetch(`${baseUrl}/channelRevenue?${params}`);
-     if (!response.ok) {
+    if (!response.ok) {
         throw new Error("Failed to fetch channel revenue data");
     }
     const data: ChannelRevenue[] = await response.json();

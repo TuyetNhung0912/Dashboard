@@ -1,33 +1,19 @@
 import { useEffect, useState } from "react";
-import { getRevenueDaily, type RevenueDaily } from "../apis/revenueDailyApi";
+import { getRevenueDaily, type RevenueDaily } from "../../../../../apis/revenueDailyApi";
 
+// type RevenueChartProps = {
+//   storeId: string;
+//   from: string;
+// };
 type RevenueChartProps = {
-  storeId: string;
-  from: string;
+  data: RevenueDaily[];
+  loading: boolean;
+  error: string | null;
 };
 
-export default function RevenueChart({ storeId, from }: RevenueChartProps) {
-  const [revenueData, setRevenueData] = useState<RevenueDaily[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!from) return;
-    const fetchRevenueData = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        const data = await getRevenueDaily(storeId, from);
-        setRevenueData(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch revenue data");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRevenueData();
-  }, [storeId, from]);
-  if (!from || loading) {
+export default function RevenueChart({ data, loading, error }: RevenueChartProps) {
+  // const [revenueData, setRevenueData] = useState<RevenueDaily[]>([]);
+  if (loading) {
     return (
       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
         <h3 className="mb-3 text-sm font-semibold text-slate-900">
@@ -51,7 +37,7 @@ export default function RevenueChart({ storeId, from }: RevenueChartProps) {
       </div>
     );
   }
-  if (revenueData.length === 0) {
+  if (data.length === 0) {
     return (
       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
         <h3 className="mb-3 text-sm font-semibold text-slate-900">
@@ -64,11 +50,11 @@ export default function RevenueChart({ storeId, from }: RevenueChartProps) {
     );
   }
   // Xác định doanh thu lớn nhất để tính tỷ lệ biểu đồ.
-  const maxRevenue = Math.ceil(Math.max(...revenueData.map((item) => item.revenue)) / 200) * 200;
+  const maxRevenue = Math.ceil(Math.max(...data.map((item) => item.revenue)) / 200) * 200;
 
   // Chuyển doanh thu thành tọa độ SVG.
-  const revenuePoints = revenueData.map((item, index) => {
-    const x = revenueData.length === 1 ? 372 : 48 + (index / (revenueData.length - 1)) * 648;
+  const revenuePoints = data.map((item, index) => {
+    const x = data.length === 1 ? 372 : 48 + (index / (data.length - 1)) * 648;
     const y = 190 - (item.revenue / maxRevenue) * 160;
 
     return { x, y, date: item.date, revenue: item.revenue };
@@ -140,7 +126,7 @@ export default function RevenueChart({ storeId, from }: RevenueChartProps) {
           strokeWidth="2.5"
           strokeLinejoin="round"
           strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
+          // vectorEffect="non-scaling-stroke"
         />
 
         {dateIndexes.map((index) => {

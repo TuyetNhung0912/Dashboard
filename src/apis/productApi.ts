@@ -1,5 +1,3 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
 export interface Category {
     id: number;
     name: string;
@@ -26,9 +24,12 @@ export interface ProductStat {
 }
 
 export async function getTopProducts() {
-    const productsStatsUrl = new URL(`${API_BASE_URL}/productStats`);
+    const baseUrl = import.meta.env.VITE_API_BASE_URL;
 
-    productsStatsUrl.search = new URLSearchParams({
+    if(!baseUrl){
+        throw new Error("API base URL is not defined");
+    }
+    const productsStatsUrl = new URLSearchParams({
         range: "30d",
         storeId: "all",
         _sort: "revenue",
@@ -39,8 +40,8 @@ export async function getTopProducts() {
 
     // Gọi đồng thời hai API
     const [productsStatsResponse, categoriesResponse] = await Promise.all([
-        fetch(productsStatsUrl),
-        fetch(`${API_BASE_URL}/categories`),
+        fetch(`${baseUrl}/productStats?${productsStatsUrl}`),
+        fetch(`${baseUrl}/categories`),
     ]);
 
     if (!productsStatsResponse.ok || !categoriesResponse.ok) {

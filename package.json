@@ -8,26 +8,31 @@
     "start": "json-server db.json --routes routes.json --middlewares json-server-middleware.js --port 4000 --delay 400 --watch",
     "start:noauth": "cross-env NO_AUTH=1 json-server db.json --routes routes.json --middlewares json-server-middleware.js --port 4000 --delay 400 --watch",
     "start:fast": "cross-env NO_AUTH=1 json-server db.json --routes routes.json --middlewares json-server-middleware.js --port 4000",
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "start:web": "next start"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
     "cross-env": "^7.0.3",
     "json-server": "0.17.4",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vite": "^8.4.2"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@tanstack/react-query": "^5.108.6",
     "antd": "^6.7.3",
     "lucide-react": "^1.87.0",
     "next": "^16.5.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
   }
 }

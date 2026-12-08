@@ -1,33 +1,14 @@
 
 import { useEffect, useState } from "react";
-import { getChannelRevenue, type ChannelRevenue } from "../apis/channelRevenueApi";
-import { formatCurrency } from "../utils/formatCurrency";
-export default function ChannelsChart() {
-  const [channels, setChannels] = useState<ChannelRevenue[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+import { getChannelRevenue, type ChannelRevenue } from "../../../../../apis/channelRevenueApi";
+import { formatCurrency } from "../../../../../utils/formatCurrency";
+type ChannelsChartProps = {
+  channels: ChannelRevenue[];
+  loading: boolean;
+  error: string | null;
+};
 
-  useEffect(() => {
-    async function fetchChannelRevenue() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const data = await getChannelRevenue("30d", "all");
-        setChannels(data);
-      } catch (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Không thể tải dữ liệu kênh bán"
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchChannelRevenue();
-  }, []);
+export default function ChannelsChart({channels, loading, error}: ChannelsChartProps) {
 
   const totalOrders = channels.reduce(
     (total, channel) => total + channel.orders,
